@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proje 8 — Sosyal Ağ Arkadaş Önerisi ve Bağlantı Analizi</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-title">
+      <h1>Sosyal Ağ Analizi ve Arkadaş Önerisi</h1>
+      <p>Graf (Komşuluk Listesi vs. Matris) • BFS / DFS • Hash Tablosu • Max-Heap vs. MergeSort</p>
+    </div>
+    <nav class="tab-nav" aria-label="Ana Sekmeler">
+      <button class="tab-btn active" data-tab="simulation">Etkileşimli Simülasyon</button>
+      <button class="tab-btn" data-tab="benchmark">Karşılaştırma &amp; Benchmark</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== SEKME 1: ETKİLEŞİMLİ SİMÜLASYON ==================== -->
+    <section id="tab-simulation" class="tab-panel active">
+      <div class="sim-grid">
+        <!-- SOL PANEL: SADELEŞTİRİLMİŞ AKORDEON KONTROLLER -->
+        <aside class="panel controls-panel">
+          <div class="sidebar-label">Ağ &amp; Veri Yapısı</div>
+
+          <details class="acc-item" name="sim-acc" open>
+            <summary class="acc-header">1. Aktif Graf Yapısı</summary>
+            <div class="acc-body">
+              <label for="graphTypeSelect">Veri Yapısı Temsili</label>
+              <select id="graphTypeSelect">
+                <option value="list">Komşuluk Listesi (Odak — HashTable)</option>
+                <option value="matrix">Komşuluk Matrisi (Alternatif — Uint8Array)</option>
+              </select>
+              <div class="btn-row">
+                <button id="btnResetDemo" class="btn secondary">Örnek Ağı Yükle</button>
+                <button id="btnRandomDemo" class="btn secondary">Rastgele (16 Kişi)</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc-item" name="sim-acc">
+            <summary class="acc-header">2. Kullanıcı Ekle / Sil</summary>
+            <div class="acc-body">
+              <div class="input-row">
+                <input id="newUserInput" type="text" placeholder="Kullanıcı adı (örn. Deniz)" maxlength="16" />
+                <button id="btnAddUser" class="btn primary">Ekle</button>
+              </div>
+              <div class="input-row">
+                <select id="removeUserSelect" aria-label="Silinecek kullanıcı"></select>
+                <button id="btnRemoveUser" class="btn danger">Sil</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc-item" name="sim-acc">
+            <summary class="acc-header">3. Arkadaşlık Ekle / Çıkar</summary>
+            <div class="acc-body">
+              <div class="select-pair">
+                <select id="edgeUserA" aria-label="Kullanıcı 1"></select>
+                <span class="pair-sep">↔</span>
+                <select id="edgeUserB" aria-label="Kullanıcı 2"></select>
+              </div>
+              <div class="btn-row">
+                <button id="btnAddEdge" class="btn primary">Arkadaş Ekle</button>
+                <button id="btnRemoveEdge" class="btn danger">Bağı Çıkar</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="sidebar-label">Algoritma Analizleri</div>
+
+          <details class="acc-item" name="sim-acc">
+            <summary class="acc-header">4. En Kısa Bağlantı Zinciri (BFS)</summary>
+            <div class="acc-body">
+              <div class="select-pair">
+                <select id="pathStartSelect" aria-label="Başlangıç kişisi"></select>
+                <span class="pair-sep">→</span>
+                <select id="pathTargetSelect" aria-label="Hedef kişi"></select>
+              </div>
+              <button id="btnFindPath" class="btn accent full-width">En Kısa Zinciri Bul</button>
+            </div>
+          </details>
+
+          <details class="acc-item" name="sim-acc">
+            <summary class="acc-header">5. Arkadaş Önerisi (Heap vs. Sort)</summary>
+            <div class="acc-body">
+              <div class="input-row">
+                <select id="recUserSelect" aria-label="Öneri alınacak kişi"></select>
+                <input id="recTopKInput" type="number" min="1" max="10" value="5" title="İlk K öneri" style="width: 68px;" />
+              </div>
+              <select id="recMethodSelect" aria-label="Sıralama yöntemi">
+                <option value="heap">Max-Heap (Odak Öncelik Kuyruğu)</option>
+                <option value="sort">Düz Dizi + MergeSort (Alternatif)</option>
+              </select>
+              <button id="btnFindRecs" class="btn accent full-width">Önerileri Hesapla</button>
+            </div>
+          </details>
+
+          <details class="acc-item" name="sim-acc">
+            <summary class="acc-header">6. Kopuk Topluluklar (BFS / DFS)</summary>
+            <div class="acc-body">
+              <div class="input-row">
+                <select id="compMethodSelect" aria-label="Gezinme algoritması">
+                  <option value="BFS">BFS (Kuyruk ile)</option>
+                  <option value="DFS">DFS (Açık Yığın ile)</option>
+                </select>
+                <button id="btnFindCommunities" class="btn accent">Analiz Et</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="sidebar-footer">
+            <button id="btnClearHighlight" class="btn ghost full-width">Vurguları Temizle</button>
+          </div>
+        </aside>
+
+        <!-- ORTA PANEL: CANVAS GRAF GÖRSELLEŞTİRME -->
+        <section class="panel canvas-panel">
+          <div class="stats-strip">
+            <div class="stat-pill"><span>Kullanıcı (V)</span><strong id="statUsers">0</strong></div>
+            <div class="stat-pill"><span>Arkadaşlık (E)</span><strong id="statEdges">0</strong></div>
+            <div class="stat-pill"><span>Tahmini Bellek</span><strong id="statMemory">0 B</strong></div>
+            <div class="stat-pill"><span>Son İşlem (opCount)</span><strong id="statOps">0</strong></div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="graphCanvas"></canvas>
+            <div class="canvas-hint">İpucu: Düğümleri fareyle sürükleyerek yerleştirebilirsiniz.</div>
+          </div>
+
+          <div id="canvasStatusBar" class="status-bar">
+            Simülasyon hazır. Bir işlem seçin veya düğümleri sürükleyin.
+          </div>
+        </section>
+
+        <!-- SAĞ PANEL: VERİ YAPISI DURUM İNCELEYİCİ (STATE INSPECTOR) -->
+        <aside class="panel inspector-panel">
+          <div class="inspector-section">
+            <h3>Veri Yapısı Anlık Durumu</h3>
+            <div id="inspectorGraphStats" class="meta-badges"></div>
+            <div id="inspectorGraphContent" class="inspector-scroll"></div>
+          </div>
+
+          <div class="inspector-section">
+            <h3>Algoritma Çıktısı &amp; İç İzleme</h3>
+            <div id="inspectorAlgoResult" class="inspector-scroll">
+              <p class="muted">En kısa yol, arkadaş önerisi veya topluluk analizi çalıştırdığınızda kuyruk (Queue), yığın (Heap) ve adım detayları burada görünür.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 2: KARŞILAŞTIRMA & BENCHMARK ==================== -->
+    <section id="tab-benchmark" class="tab-panel">
+      <div class="panel bench-controls">
+        <div class="bench-config-row">
+          <div class="config-block">
+            <span class="config-label">Test Ölçekleri (Kullanıcı Sayısı):</span>
+            <label class="checkbox-label"><input type="checkbox" class="scale-checkbox" value="100" checked /> 100</label>
+            <label class="checkbox-label"><input type="checkbox" class="scale-checkbox" value="1000" checked /> 1.000</label>
+            <label class="checkbox-label"><input type="checkbox" class="scale-checkbox" value="5000" checked /> 5.000</label>
+            <label class="checkbox-label"><input type="checkbox" class="scale-checkbox" value="10000" checked /> 10.000</label>
+          </div>
+
+          <div class="config-block">
+            <label for="benchAvgDegree">Ort. Arkadaş:</label>
+            <input id="benchAvgDegree" type="number" min="4" max="30" value="12" style="width: 68px;" />
+            <label for="benchTopK">Top-K:</label>
+            <input id="benchTopK" type="number" min="3" max="25" value="10" style="width: 64px;" />
+            <button id="btnRunBenchmark" class="btn primary">Benchmark Başlat</button>
+          </div>
+        </div>
+        <div id="benchProgress" class="bench-progress">
+          Ölçekleri seçip "Benchmark Başlat" butonuna basın. Aynı rastgele ağ (seed=42) hem Liste hem Matris üzerinde test edilir.
+        </div>
+      </div>
+
+      <div id="benchSummaryCards" class="kpi-grid"></div>
+
+      <div class="charts-grid">
+        <div class="panel chart-card">
+          <h3>Topluluk Analizi İşlem Sayısı (Liste vs. Matris)</h3>
+          <canvas id="benchChartOps" height="240"></canvas>
+        </div>
+        <div class="panel chart-card">
+          <h3>Tahmini Bellek Tüketimi (Liste vs. Matris)</h3>
+          <canvas id="benchChartMem" height="240"></canvas>
+        </div>
+        <div class="panel chart-card">
+          <h3>Arkadaş Önerisi Sıralama İşlemi (Max-Heap vs. MergeSort)</h3>
+          <canvas id="benchChartRank" height="240"></canvas>
+        </div>
+      </div>
+
+      <div id="benchTablesContainer" class="bench-tables"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/ui/main.js"></script>
+</body>
+</html>
